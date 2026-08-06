@@ -17,9 +17,13 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/login', { email, password });
-      setAuth({ token: data.token, user: data.user });
-      return data.user;
+      const res = await api.post('/auth/login', { email, password });
+      const data = res.data;
+      const token = data.token || data.access_token || data.data?.access_token || data.data?.token;
+      const user = data.user || data.data?.user;
+
+      setAuth({ token, user });
+      return user;
     } finally {
       setLoading(false);
     }

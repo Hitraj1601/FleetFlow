@@ -7,9 +7,14 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const authRaw = localStorage.getItem('fleetflow_auth');
   if (authRaw) {
-    const { token } = JSON.parse(authRaw);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    try {
+      const parsed = JSON.parse(authRaw);
+      const token = parsed.token || parsed.access_token || parsed.data?.access_token;
+      if (token && token !== 'undefined') {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (e) {
+      console.error('Failed to parse fleetflow_auth token from localStorage');
     }
   }
   return config;

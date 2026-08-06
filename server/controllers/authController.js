@@ -80,7 +80,11 @@ export const login = asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
+    token: access_token,
+    access_token,
+    user,
     data: {
+      token: access_token,
       access_token,
       refresh_token,
       expires_in: 3600,
@@ -94,7 +98,10 @@ export const me = asyncHandler(async (req, res) => {
     res.status(401);
     throw new Error('Not authenticated');
   }
-  res.json(req.user);
+  res.json({
+    ...req.user,
+    user: req.user
+  });
 });
 
 export const logout = asyncHandler(async (req, res) => {
