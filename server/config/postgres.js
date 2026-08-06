@@ -177,17 +177,18 @@ class InMemoryDb {
 let dbInstance;
 const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URI;
 
-if (connectionString || process.env.PGHOST) {
+const isPlaceholderPassword = connectionString && (connectionString.includes('[YOUR-PASSWORD]') || connectionString.includes('placeholder'));
+
+if (connectionString && !isPlaceholderPassword) {
   dbInstance = new Pool({
     connectionString,
-    host: process.env.PGHOST || 'localhost',
-    port: Number(process.env.PGPORT) || 5432,
-    user: process.env.PGUSER || 'postgres',
-    password: process.env.PGPASSWORD || 'postgres',
-    database: process.env.PGDATABASE || 'fleetflow',
-    connectionTimeoutMillis: 2000
+    ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 3000
   });
 } else {
+  if (isPlaceholderPassword) {
+    console.log('Notice: DATABASE_URL in server/.env has placeholder [YOUR-PASSWORD]. Replace with your Supabase database password to connect live.');
+  }
   console.log('Using in-memory PostgreSQL engine fallback...');
   dbInstance = new InMemoryDb();
 }
